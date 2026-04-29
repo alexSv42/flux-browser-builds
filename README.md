@@ -4,18 +4,26 @@ This repository is **public** and contains **release binaries only** (`.dmg`, `.
 
 The FluxBrowser app is built in a **private** repository. CI publishes tagged releases here so anyone can **download installers** and so [flux-browser-landing](https://github.com/alexSv42/flux-browser-landing) / Netlify can read **`/releases/latest`** without exposing the code repo.
 
-## Fastest: create GitHub repo + push (one script)
+## Fastest: create GitHub repo + push
 
-This copy is already a **git** repo with `main`. From your machine:
+This copy is already a **git** repo with `main`.
+
+**SSH push (recommended):** token is used **only** to create the empty repo via API; `git push` uses **`git@github.com`** (your SSH key).
 
 ```bash
 cd flux-browser-builds
-chmod +x scripts/create-and-push-with-token.sh
-export GITHUB_TOKEN=ghp_…   # classic **repo** scope (or token that can create repos + push)
+chmod +x scripts/create-and-push-with-token.sh scripts/push-ssh-only.sh
+export GITHUB_TOKEN=ghp_…   # classic **repo** scope (one API call); or load from ../fluxbrowser/.env
 ./scripts/create-and-push-with-token.sh
 ```
 
-That creates **`alexSv42/flux-browser-builds`** if missing, pushes **`main`**, then removes the token from `origin`.
+**Repo already exists?** No token needed:
+
+```bash
+./scripts/push-ssh-only.sh
+```
+
+**Legacy:** `./scripts/create-repo-and-push.sh` — same as above (API + SSH push); requires `GITHUB_TOKEN` in the environment.
 
 ## One-time setup (rest)
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Creates github.com/$OWNER/$REPO via API (if missing) and pushes current branch using the same token.
-# Does NOT store the token in the remote URL after a successful push.
+# Creates github.com/$OWNER/$REPO via API (if missing), then pushes with SSH (no token in git remote).
+# Token is only used for the one POST /user/repos call; push uses your normal SSH key (ssh-agent).
 #
 # Token resolution (first non-empty wins):
 #   1) Already-exported GITHUB_TOKEN or GH_TOKEN
@@ -57,16 +57,17 @@ else
   exit 1
 fi
 
+SSH_URL="git@github.com:${OWNER}/${REPO}.git"
 if git remote get-url origin &>/dev/null; then
-  git remote set-url origin "https://x-access-token:${TOKEN}@github.com/${OWNER}/${REPO}.git"
+  git remote set-url origin "$SSH_URL"
 else
-  git remote add origin "https://x-access-token:${TOKEN}@github.com/${OWNER}/${REPO}.git"
+  git remote add origin "$SSH_URL"
 fi
 
 git push -u origin main
-git remote set-url origin "https://github.com/${OWNER}/${REPO}.git"
 echo ""
-echo "Pushed main to https://github.com/${OWNER}/${REPO}"
+echo "Pushed main over SSH to ${SSH_URL}"
+echo "Web: https://github.com/${OWNER}/${REPO}"
 echo "Next:"
 echo "  1. flux-browser (private) → Actions secrets → PUBLIC_RELEASES_GITHUB_TOKEN (same PAT if it can write ${REPO})."
 echo "  2. Netlify → GITHUB_REPOSITORY=${OWNER}/${REPO} → redeploy."
