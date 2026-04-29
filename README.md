@@ -4,28 +4,33 @@ This repository is **public** and contains **release binaries only** (`.dmg`, `.
 
 The FluxBrowser app is built in a **private** repository. CI publishes tagged releases here so anyone can **download installers** and so [flux-browser-landing](https://github.com/alexSv42/flux-browser-landing) / Netlify can read **`/releases/latest`** without exposing the code repo.
 
-## One-time setup
+## Fastest: create GitHub repo + push (one script)
 
-1. Create this repo on GitHub: **`YOUR_USER_OR_ORG/flux-browser-builds`**, visibility **Public**.
-2. Initialize git and push this README:
+This copy is already a **git** repo with `main`. From your machine:
 
-   ```bash
-   cd flux-browser-builds
-   git init
-   git branch -M main
-   git add README.md scripts/create-repo-and-push.sh
-   git commit -m "init public installers repo"
-   chmod +x scripts/create-repo-and-push.sh
-   export GITHUB_TOKEN=ghp_…   # classic repo scope or fine-grained create repo
-   ./scripts/create-repo-and-push.sh
-   ```
+```bash
+cd flux-browser-builds
+chmod +x scripts/create-and-push-with-token.sh
+export GITHUB_TOKEN=ghp_…   # classic **repo** scope (or token that can create repos + push)
+./scripts/create-and-push-with-token.sh
+```
 
-   Or create the empty repo in the GitHub UI and `git remote add origin …` + `git push -u origin main`.
+That creates **`alexSv42/flux-browser-builds`** if missing, pushes **`main`**, then removes the token from `origin`.
 
-3. In the **private app repo** → **Settings → Secrets and variables → Actions**, add:
+## One-time setup (rest)
+
+1. In the **private app repo** → **Settings → Secrets and variables → Actions**, add:
    - **`PUBLIC_RELEASES_GITHUB_TOKEN`** — a [fine-grained PAT](https://github.com/settings/personal-access-tokens) with **Contents: Read and write** (and **Metadata: Read**) on **`flux-browser-builds` only**, or a **classic** PAT with **`repo`** scope limited to that repository.
 
 CI will fail the publish step until this secret exists.
+
+2. **Netlify** (landing site) → environment **`GITHUB_REPOSITORY`** = **`alexSv42/flux-browser-builds`** → redeploy.
+
+3. **Private app repo**: merge the release workflow, then `git tag v1.0.x && git push origin v1.0.x`.
+
+## Alternative: SSH push
+
+If you created the empty repo in the GitHub UI, use **`./scripts/create-repo-and-push.sh`** with SSH remote (see script header).
 
 ## Tags
 
