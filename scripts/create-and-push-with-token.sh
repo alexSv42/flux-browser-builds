@@ -2,19 +2,40 @@
 # Creates github.com/$OWNER/$REPO via API (if missing) and pushes current branch using the same token.
 # Does NOT store the token in the remote URL after a successful push.
 #
-# Usage (from this directory):
-#   export GITHUB_TOKEN=ghp_xxxxxxxx    # classic: repo scope | fine-grained: Contents R/W on this repo + create repo if needed
+# Token resolution (first non-empty wins):
+#   1) Already-exported GITHUB_TOKEN or GH_TOKEN
+#   2) flux-browser-builds/.env or ../fluxbrowser/.env → GITHUB_TOKEN | GH_TOKEN | FLUX_UPDATER_GITHUB_TOKEN
+#
+# Usage:
 #   ./scripts/create-and-push-with-token.sh
 
 set -euo pipefail
 OWNER="${GITHUB_OWNER:-alexSv42}"
 REPO="${GITHUB_REPO:-flux-browser-builds}"
-TOKEN="${GITHUB_TOKEN:-}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+load_env_file() {
+  local f="$1"
+  [[ -f "$f" ]] || return 0
+  set +u
+  set -a
+  # shellcheck disable=SC1090
+  source "$f"
+  set +a
+  set -u
+}
+
+load_env_file "$ROOT/.env"
+load_env_file "$ROOT/../fluxbrowser/.env"
+
+TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-${FLUX_UPDATER_GITHUB_TOKEN:-}}}"
+
 if [[ -z "$TOKEN" ]]; then
-  echo "Set GITHUB_TOKEN (https://github.com/settings/tokens)" >&2
+  echo "No GitHub token found. Add to fluxbrowser/.env one of:" >&2
+  echo "  GITHUB_TOKEN=ghp_…" >&2
+  echo "  FLUX_UPDATER_GITHUB_TOKEN=ghp_…" >&2
+  echo "or export GITHUB_TOKEN before running this script." >&2
   exit 1
 fi
 
@@ -46,8 +67,7 @@ git push -u origin main
 git remote set-url origin "https://github.com/${OWNER}/${REPO}.git"
 echo ""
 echo "Pushed main to https://github.com/${OWNER}/${REPO}"
-echo "Next (manual):"
-echo "  1. Private flux-browser repo → Settings → Secrets → Actions → add PUBLIC_RELEASES_GITHUB_TOKEN"
-echo "     (fine-grained PAT: Contents Read/Write on ${REPO} only)."
-echo "  2. Netlify → Site env → GITHUB_REPOSITORY = ${OWNER}/${REPO} → redeploy landing."
-echo "  3. flux-browser: merge workflow changes, tag v1.0.x, git push origin v1.0.x"
+echo "Next:"
+echo "  1. flux-browser (private) → Actions secrets → PUBLIC_RELEASES_GITHUB_TOKEN (same PAT if it can write ${REPO})."
+echo "  2. Netlify → GITHUB_REPOSITORY=${OWNER}/${REPO} → redeploy."
+echo "  3. flux-browser: git tag v… && git push origin v…"
