@@ -1,6 +1,6 @@
 # FluxBrowser — public installers
 
-This repository is **public** and contains **release binaries only** (`.dmg`, `.exe`, `.AppImage`, `latest*.yml` for updates). It has **no application source code**.
+This repository is **public** and contains **release binaries only** (`.dmg`, `.exe`, `latest*.yml` for updates). It has **no application source code**.
 
 The FluxBrowser app is built in a **private** repository. CI publishes tagged releases here so anyone can **download installers** and so [flux-browser-landing](https://github.com/alexSv42/flux-browser-landing) / Netlify can read **`/releases/latest`** without exposing the code repo.
 
@@ -30,7 +30,7 @@ export GITHUB_TOKEN=ghp_…   # classic **repo** scope (one API call); or load f
 1. In the **private app repo** → **Settings → Secrets and variables → Actions**, add:
    - **`PUBLIC_RELEASES_GITHUB_TOKEN`** — a [fine-grained PAT](https://github.com/settings/personal-access-tokens) with **Contents: Read and write** (and **Metadata: Read**) on **`flux-browser-builds` only**, or a **classic** PAT with **`repo`** scope limited to that repository.
 
-CI will fail the publish step until this secret exists.
+CI will fail tagged releases until this secret exists (**electron-builder** uses it as **`GH_TOKEN`**).
 
 2. **Netlify** (landing site) → environment **`GITHUB_REPOSITORY`** = **`alexSv42/flux-browser-builds`** → redeploy.
 
